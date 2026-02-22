@@ -1,0 +1,21 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <title>Kategori</title>
+</head>
+<body>
+
+<h1>Daftar Kategori</h1>
+
+<ul>
+    <li th:each="cat : ${categories}">
+        <a th:href="@{/products/category/{nama}(nama=${cat})}"
+           th:text="${cat}">
+        </a>
+    </li>
+</ul>
+
+<a th:href="@{/products}">Kembali ke Produk</a>
+
+</body>
+</html>
