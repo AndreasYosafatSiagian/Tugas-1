@@ -4,21 +4,21 @@ import com.example.springmvclab.model.Product;
 import org.springframework.stereotype.Service;
 
 import java.util.*;
+import java.util.stream.Collectors;
 
 @Service
 public class ProductService {
 
-    private final List<Product> products = new ArrayList<>();
+    private final List<Product> products = List.of(
+            new Product(1L, "Laptop ASUS", "Elektronik", 12500000.0, 15, "/images/laptop.jpg"),
+            new Product(2L, "Mouse Logitech", "Elektronik", 350000.0, 50, "/images/mouse.jpg"),
+            new Product(3L, "Buku Java Programming", "Buku", 150000.0, 30, "/images/java.jpg"),
+            new Product(4L, "Kopi Arabica 250g", "Makanan", 85000.0, 100, "/images/kopi.jpg"),
+            new Product(5L, "Headphone Sony", "Elektronik", 1200000.0, 20, "/images/headphone.jpg"),
+            new Product(6L, "Novel Laskar Pelangi", "Buku", 75000.0, 45, "/images/laskar.jpg")
+    );
 
-    public ProductService() {
-        // Data dummy
-        products.add(new Product(1L, "Laptop ASUS", "Elektronik", 12_500_000, 15));
-        products.add(new Product(2L, "Mouse Logitech", "Elektronik", 350_000, 50));
-        products.add(new Product(3L, "Buku Java Programming", "Buku", 150_000, 30));
-        products.add(new Product(4L, "Kopi Arabica 250g", "Makanan", 85_000, 100));
-        products.add(new Product(5L, "Headphone Sony", "Elektronik", 1_200_000, 20));
-        products.add(new Product(6L, "Novel Laskar Pelangi", "Buku", 75_000, 45));
-    }
+    // ================= BASIC =================
 
     public List<Product> findAll() {
         return products;
@@ -33,58 +33,53 @@ public class ProductService {
     public List<Product> findByCategory(String category) {
         return products.stream()
                 .filter(p -> p.getCategory().equalsIgnoreCase(category))
-                .toList();
+                .collect(Collectors.toList());
     }
 
     public List<Product> search(String keyword) {
-        String lowerKeyword = keyword.toLowerCase();
         return products.stream()
-                .filter(p -> p.getName().toLowerCase().contains(lowerKeyword))
-                .toList();
+                .filter(p -> p.getName().toLowerCase()
+                        .contains(keyword.toLowerCase()))
+                .collect(Collectors.toList());
     }
 
     public List<String> getAllCategories() {
         return products.stream()
                 .map(Product::getCategory)
                 .distinct()
-                .toList();
+                .collect(Collectors.toList());
     }
 
-    // ========== TAMBAHAN UNTUK EKSPERIMEN 3 (STATISTIK) ==========
+    // ================= STATISTICS =================
 
-    // Ngitung jumlah barang per kategori (pake Map supaya rapi)
-    public Map<String, Integer> getTotalPerCategory() {
-        Map<String, Integer> counts = new HashMap<>();
-        for (Product p : products) {
-            counts.put(p.getCategory(), counts.getOrDefault(p.getCategory(), 0) + 1);
-        }
-        return counts;
+    public Map<String, Long> getTotalPerCategory() {
+        return products.stream()
+                .collect(Collectors.groupingBy(
+                        Product::getCategory,
+                        Collectors.counting()
+                ));
     }
 
-    // Nyari produk paling mahal
     public Product getMostExpensive() {
         return products.stream()
-                .max(Comparator.comparingDouble(Product::getPrice))
+                .max(Comparator.comparing(Product::getPrice))
                 .orElse(null);
     }
 
-    // Nyari produk paling murah
     public Product getCheapest() {
         return products.stream()
-                .min(Comparator.comparingDouble(Product::getPrice))
+                .min(Comparator.comparing(Product::getPrice))
                 .orElse(null);
     }
 
-    // Ngitung rata-rata harga produk
-    public double getAveragePrice() {
+    public Double getAveragePrice() {
         return products.stream()
                 .mapToDouble(Product::getPrice)
                 .average()
                 .orElse(0.0);
     }
 
-    // Ngitung ada berapa produk yang stoknya di bawah 20
-    public long getLowStockCount() {
+    public Long getLowStockCount() {
         return products.stream()
                 .filter(p -> p.getStock() < 20)
                 .count();

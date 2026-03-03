@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+
+<!-- ================= NAVBAR ================= -->
+<div th:fragment="navbar">
+
+    <nav class="bg-[#1E2A44] shadow-lg">
+        <div class="max-w-7xl mx-auto px-6 py-4 flex justify-between items-center">
+
+            <!-- Logo -->
+            <a th:href="@{/}"
+               class="text-2xl font-bold text-[#F5EBDD] hover:text-white transition">
+                Spring MVC Lab
+            </a>
+
+            <!-- Menu -->
+            <div class="space-x-8">
+
+                <a th:href="@{/}"
+                   class="text-[#F5EBDD] hover:text-[#7B1E3A] font-medium transition">
+                    Home
+                </a>
+
+                <a th:href="@{/products}"
+                   class="text-[#F5EBDD] hover:text-[#7B1E3A] font-medium transition">
+                    Produk
+                </a>
+
+                <a th:href="@{/statistics}"
+                   class="text-[#F5EBDD] hover:text-[#7B1E3A] font-medium transition">
+                    Statistik
+                </a>
+
+                <a th:href="@{/about}"
+                   class="text-[#F5EBDD] hover:text-[#7B1E3A] font-medium transition">
+                    About
+                </a>
+
+            </div>
+        </div>
+    </nav>
+
+</div>
+
+<!-- ================= FOOTER ================= -->
+<div th:fragment="footer">
+
+    <footer class="bg-[#1E2A44] text-[#F5EBDD] mt-20">
+        <div class="max-w-7xl mx-auto px-6 py-8 text-center">
+            <p>© 2026 | Spring MVC Lab</p>
+        </div>
+    </footer>
+
+</div>
+
+</html>

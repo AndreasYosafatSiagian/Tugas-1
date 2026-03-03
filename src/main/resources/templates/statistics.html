@@ -2,74 +2,86 @@
 <html xmlns:th="http://www.thymeleaf.org">
 <head>
     <meta charset="UTF-8">
-    <title th:text="${title}">Statistik</title>
-    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css">
-    <link rel="stylesheet" th:href="@{/css/style.css}">
+    <title>Statistik Produk</title>
+    <script src="https://cdn.tailwindcss.com"></script>
 </head>
-<body>
-<div th:replace="~{fragments/layout :: navbar}"></div>
+<body class="bg-[#F5EBDD] text-[#1E2A44]"> <!-- <- body background diubah ke krem -->
 
-<div class="container mt-4 main-content">
-    <h1 class="mb-4" th:text="${title}">Judul</h1>
+<!-- NAVBAR (fragment) -->
+<div th:replace="fragments :: navbar"></div>
 
-    <div class="row">
-        <div class="col-md-4 mb-3">
-            <div class="card bg-primary text-white shadow-sm p-3">
-                <h6>Total Semua Produk</h6>
-                <h2 th:text="${totalProducts}">0</h2>
+<div class="max-w-6xl mx-auto px-6 mt-10">
+
+    <!-- JUDUL -->
+    <h1 class="text-3xl font-semibold mb-10 text-[#1E2A44]">Statistik Produk</h1>
+
+    <!-- KARTU STATISTIK -->
+    <div class="grid grid-cols-1 md:grid-cols-3 gap-6 mb-10">
+        <!-- Total Produk -->
+        <div class="bg-blue-600 text-white rounded-lg p-6 text-center shadow-md">
+            <p class="text-sm opacity-80">Total Semua Produk</p>
+            <h2 class="text-4xl font-bold mt-2" th:text="${totalProducts}">0</h2>
+        </div>
+
+        <!-- Stok Menipis -->
+        <div class="bg-red-600 text-white rounded-lg p-6 text-center shadow-md">
+            <p class="text-sm opacity-80">Stok Menipis (&lt; 20)</p>
+            <h2 class="text-4xl font-bold mt-2" th:text="${lowStockCount}">0</h2>
+        </div>
+
+        <!-- Rata-rata Harga -->
+        <div class="bg-green-600 text-white rounded-lg p-6 text-center shadow-md">
+            <p class="text-sm opacity-80">Rata-rata Harga</p>
+            <h2 class="text-3xl font-bold mt-2"
+                th:text="'Rp ' + ${#numbers.formatDecimal(avgPrice,0,'COMMA',0,'POINT')}">Rp 0</h2>
+        </div>
+    </div>
+
+    <!-- HIGHLIGHT & STATISTIK PER KATEGORI -->
+    <div class="grid md:grid-cols-2 gap-6 mb-10">
+        <!-- Highlight Produk -->
+        <div class="bg-white border rounded-lg overflow-hidden shadow-sm">
+            <div class="bg-[#1E2A44] text-white px-4 py-2 font-semibold">Highlight Produk</div>
+            <div class="p-4 text-[#1E2A44]">
+                <p><span class="font-semibold">Paling Mahal:</span>
+                    <span th:text="${mostExpensive.name}">Produk Mahal</span>
+                    (<span th:text="'Rp ' + ${#numbers.formatDecimal(mostExpensive.price,0,'COMMA',0,'POINT')}">Rp 0</span>)
+                </p>
+                <p class="mt-2"><span class="font-semibold">Paling Murah:</span>
+                    <span th:text="${cheapest.name}">Produk Murah</span>
+                    (<span th:text="'Rp ' + ${#numbers.formatDecimal(cheapest.price,0,'COMMA',0,'POINT')}">Rp 0</span>)
+                </p>
             </div>
         </div>
-        <div class="col-md-4 mb-3">
-            <div class="card bg-danger text-white shadow-sm p-3">
-                <h6>Stok Menipis (< 20)</h6>
-                <h2 th:text="${lowStockCount}">0</h2>
-            </div>
-        </div>
-        <div class="col-md-4 mb-3">
-            <div class="card bg-success text-white shadow-sm p-3">
-                <h6>Rata-rata Harga</h6>
-                <h2 th:text="'Rp ' + ${#numbers.formatDecimal(avgPrice, 0, 'COMMA', 0, 'POINT')}">0</h2>
+
+        <!-- Produk Per Kategori -->
+        <div class="bg-white border rounded-lg overflow-hidden shadow-sm">
+            <div class="bg-[#1E2A44] text-white px-4 py-2 font-semibold">Produk Per Kategori</div>
+            <div class="p-0">
+                <table class="w-full text-left">
+                    <tbody>
+                    <tr th:each="entry : ${categoryStats}"
+                        class="border-b hover:bg-gray-50 transition">
+                        <td class="p-3" th:text="${entry.key}">Kategori</td>
+                        <td class="p-3 text-right font-semibold" th:text="${entry.value}">0</td>
+                    </tr>
+                    </tbody>
+                </table>
             </div>
         </div>
     </div>
 
-    <div class="row mt-4">
-        <div class="col-md-6">
-            <div class="card">
-                <div class="card-header bg-dark text-white">Highlight Produk</div>
-                <ul class="list-group list-group-flush">
-                    <li class="list-group-item">
-                        <strong>Paling Mahal:</strong> <br>
-                        <span th:text="${mostExpensive.name}"></span>
-                        (<span class="text-success" th:text="'Rp ' + ${#numbers.formatDecimal(mostExpensive.price, 0, 'COMMA', 0, 'POINT')}"></span>)
-                    </li>
-                    <li class="list-group-item">
-                        <strong>Paling Murah:</strong> <br>
-                        <span th:text="${cheapest.name}"></span>
-                        (<span class="text-success" th:text="'Rp ' + ${#numbers.formatDecimal(cheapest.price, 0, 'COMMA', 0, 'POINT')}"></span>)
-                    </li>
-                </ul>
-            </div>
-        </div>
-
-        <div class="col-md-6">
-            <div class="card">
-                <div class="card-header bg-dark text-white">Produk Per Kategori</div>
-                <ul class="list-group list-group-flush">
-                    <li class="list-group-item d-flex justify-content-between align-items-center" th:each="entry : ${categoryStats}">
-                        <span th:text="${entry.key}">Kategori</span>
-                        <span class="badge bg-primary rounded-pill" th:text="${entry.value}">0</span>
-                    </li>
-                </ul>
-            </div>
-        </div>
+    <!-- TOMBOL -->
+    <div class="text-left mb-10">
+        <a href="/products" class="bg-[#1E2A44] text-white px-4 py-2 rounded hover:bg-[#131a2a] transition">
+            Kembali ke Daftar
+        </a>
     </div>
 
-    <div class="mt-4">
-        <a th:href="@{/products}" class="btn btn-secondary">Kembali ke Daftar</a>
-    </div>
 </div>
 
-<div th:replace="~{fragments/layout :: footer}"></div>
+<!-- FOOTER -->
+<div th:replace="fragments :: footer"></div>
+
 </body>
 </html>
